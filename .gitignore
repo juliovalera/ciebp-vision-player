@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+.venv-1/
+venv/
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# Local runtime preferences
+player_preferences.json
+recent_media.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
