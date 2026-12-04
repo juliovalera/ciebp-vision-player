@@ -1,46 +1,110 @@
 # CIEBP Vision Player
 
-Aplicativo desktop para reproducao de video com foco em apresentacoes institucionais:
+<p align="center">
+  Player desktop em Python para apresentacoes institucionais, com identidade visual CIEBP,
+  overlays configuraveis e distribuicao simples para Windows.
+</p>
 
-- identidade visual CIEBP dentro do video
-- controle fino da experiencia em tempo real
-- distribuicao simples para outros computadores Windows
+<p align="center">
+  <a href="https://github.com/juliovalera/ciebp-vision-player/releases/tag/v1.0.0">Release v1.0.0</a>
+  | <a href="./LICENSE">Licenca MIT</a>
+  | <a href="./LICENCA.md">Guia da licenca (PT-BR)</a>
+</p>
+
+## Sumario
+
+- [Visao Geral](#visao-geral)
+- [Recursos](#recursos)
+- [Instalacao Rapida](#instalacao-rapida)
+- [Como Usar](#como-usar)
+- [Atalhos](#atalhos)
+- [Distribuicao para Outros PCs](#distribuicao-para-outros-pcs)
+- [Persistencia de Preferencias](#persistencia-de-preferencias)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [FAQ](#faq)
+- [Licenca](#licenca)
 
 ## Visao Geral
 
-O `CIEBP Vision Player` foi desenvolvido em Python com `PySide6` para entregar uma experiencia robusta de exibicao:
+O `CIEBP Vision Player` foi desenvolvido para eventos, aulas e apresentacoes que precisam de:
 
-- player responsivo
-- overlays configuraveis (logo + relogio digital)
+- reproducao de video confiavel
+- personalizacao visual durante a exibicao
+- experiencia simples para quem opera
+
+Tecnologias principais:
+
+- `Python`
+- `PySide6` (Qt)
+- `PyInstaller` para gerar `.exe`
+
+## Recursos
+
+### Reproducao
+
+- seek por clique e arraste na timeline
+- controle de velocidade
+- loop de reproducao (`Loop On/Off`)
+- modo somente video (`F11`)
+
+### Identidade Visual
+
+- logo do CIEBP sobre o video
+- posicao do logo: cantos, centro superior ou oculto
+- tamanho do logo configuravel
+
+### Relogio em Tempo Real
+
+- relogio digital sobre o video (`HH:mm:ss`)
+- controle de posicao, tamanho, cor e ocultacao
+
+### Usabilidade
+
+- historico de midias recentes
+- drag-and-drop de arquivos
 - tema claro/escuro
-- persistencia de preferencias
-- pacote distribuivel em `.exe`
+- volume em popup vertical (abre para cima)
+- botoes compactos com icones e hints
 
-## Recursos Principais
+## Instalacao Rapida
 
-- Overlay do logo do CIEBP com:
-  - posicao (cantos, centro superior ou oculto)
-  - tamanho configuravel
-- Relogio digital em tempo real sobre o video com:
-  - posicao configuravel
-  - tamanho configuravel
-  - cor configuravel
-  - opcao de ocultar
-- Timeline com seek por clique e arraste
-- Volume em popup vertical (abre para cima)
-- Loop de reproducao (`Loop On` / `Loop Off`)
-- Modo somente video (`F11`)
-- Historico de midias recentes
-- Arrastar e soltar arquivo de video na janela
+### Desenvolvimento
 
-## Interface e UX
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
 
-- Barra de controle compacta com icones e hints
-- Destaque de acessibilidade com contrastes melhores
-- Tema persistente entre sessoes
-- Feedback de `Preferencias salvas`
+### Executavel (build)
 
-## Controles e Atalhos
+Opcao recomendada:
+
+```bash
+build_exe.bat
+```
+
+Opcao manual:
+
+```bash
+pip install pyinstaller
+pyinstaller --noconfirm --windowed --name "CIEBPVisionPlayer" --add-data "imagens;imagens" main.py
+```
+
+Executavel gerado em:
+
+- `dist/CIEBPVisionPlayer/CIEBPVisionPlayer.exe`
+
+## Como Usar
+
+1. Abra um video (`Ctrl+O` ou botao de pasta).
+2. Ajuste tema, logo e relogio nos seletores da barra inferior.
+3. Use a timeline para navegar no ponto exato do video.
+4. Ative `Loop` se quiser repeticao continua.
+5. Pressione `F11` para modo somente video.
+
+## Atalhos
 
 | Acao | Atalho |
 |---|---|
@@ -55,19 +119,31 @@ O `CIEBP Vision Player` foi desenvolvido em Python com `PySide6` para entregar u
 | Logo centro sup | `Ctrl+5` |
 | Ocultar logo | `Ctrl+0` |
 
-## Requisitos
+## Distribuicao para Outros PCs
 
-- Python 3.10+
-- Windows 10/11
+Para evitar erro de inicializacao:
 
-## Executar em Desenvolvimento
+1. Compartilhe a pasta inteira `dist/CIEBPVisionPlayer/`.
+2. Nao envie somente o arquivo `.exe`.
+3. Se necessario, instale no PC destino:
+   - `Microsoft Visual C++ Redistributable 2015-2022 (x64)`
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python main.py
-```
+O app possui diagnostico inicial para orientar quando houver falha de runtime Qt/VC++.
+
+## Persistencia de Preferencias
+
+O player salva automaticamente:
+
+- tema
+- volume
+- loop
+- configuracoes de logo
+- configuracoes do relogio
+
+Arquivos locais:
+
+- `player_preferences.json`
+- `recent_media.json`
 
 ## Estrutura do Projeto
 
@@ -77,70 +153,30 @@ player/
     Logo-colorido.png
   main.py
   requirements.txt
-  README.md
   build_exe.bat
+  README.md
+  LICENSE
+  LICENCA.md
 ```
 
-## Build para Distribuicao
-
-### Opcao 1: Script pronto
-
-```bash
-build_exe.bat
-```
-
-### Opcao 2: Comando manual
-
-```bash
-pip install pyinstaller
-pyinstaller --noconfirm --windowed --name "CIEBPVisionPlayer" --add-data "imagens;imagens" main.py
-```
-
-Saida:
-
-- `dist/CIEBPVisionPlayer/CIEBPVisionPlayer.exe`
-
-## Publicacao para Outros Computadores
-
-Para evitar falhas de inicializacao:
-
-1. Envie a pasta inteira `dist/CIEBPVisionPlayer/`.
-2. Nao envie apenas o `.exe` isolado.
-3. Se houver erro de runtime no PC destino, instale:
-   - `Microsoft Visual C++ Redistributable 2015-2022 (x64)`
-
-O app possui diagnostico inicial para orientar quando houver problema de runtime Qt/VC++.
-
-## Persistencia
-
-Arquivos locais gerados automaticamente:
-
-- `player_preferences.json` (tema, volume, loop, overlays etc.)
-- `recent_media.json` (historico de videos)
-
-## Troubleshooting Rapido
+## FAQ
 
 ### Erro de "Qt platform plugin"
 
-- confirme que a pasta `_internal` acompanha o `.exe`
-- instale o VC++ Redistributable x64
+- confira se a pasta `_internal` foi enviada junto do `.exe`
+- instale o Visual C++ Redistributable x64
 
-### Video nao abre
+### O video nao abre
 
-- teste com `.mp4` H.264
-- valide permissao/caminho do arquivo
+- prefira `.mp4` H.264 para testes
+- valide caminho/permissao do arquivo
 
-### Preferencias nao mudam
+### As preferencias nao persistem
 
-- feche e abra novamente para validar persistencia
-- confira se `player_preferences.json` pode ser gravado
-
-## Roadmap Sugerido
-
-- Release automatica no GitHub
-- Pacote instalador (`.msi` ou `Inno Setup`)
-- Playlist e organizacao por colecoes
+- verifique permissao de escrita da pasta do app
+- confira se `player_preferences.json` esta sendo criado
 
 ## Licenca
 
-Este projeto esta sob licenca MIT. Veja `LICENSE`.
+- Texto legal oficial: `LICENSE`
+- Versao explicada em portugues: `LICENCA.md`
