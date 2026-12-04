@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import ctypes
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QTime, QTimer, Qt, QUrl, QSizeF
@@ -98,8 +99,8 @@ def check_runtime_requirements() -> bool:
 
     if missing_runtime:
         show_startup_diagnostic(
-            "CIEBP Vision Player - Dependencia ausente",
-            "Nao foi possivel carregar componentes do Windows necessarios para o player.\n\n"
+            "CIEBP Vision Player - Dependência ausente",
+            "Não foi possível carregar componentes do Windows necessários para o player.\n\n"
             f"Arquivos ausentes: {', '.join(missing_runtime)}\n\n"
             "Instale o Microsoft Visual C++ Redistributable 2015-2022 (x64) e execute novamente.",
         )
@@ -112,8 +113,8 @@ def check_runtime_requirements() -> bool:
         if not qwindows_dll.exists():
             show_startup_diagnostic(
                 "CIEBP Vision Player - Qt Platform",
-                "O plugin Qt de plataforma do Windows nao foi encontrado (qwindows.dll).\n\n"
-                "Copie a pasta inteira de distribuicao (dist/CIEBPVisionPlayer) e nao apenas o .exe.",
+                "O plugin Qt de plataforma do Windows não foi encontrado (qwindows.dll).\n\n"
+                "Copie a pasta inteira de distribuição (dist/CIEBPVisionPlayer) e não apenas o .exe.",
             )
             return False
 
@@ -177,6 +178,12 @@ class VideoStage(QFrame):
         self.clock_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.clock_label.hide()
 
+        self.sextou_label = QLabel("SEXTOU!", self)
+        self.sextou_label.setObjectName("sextouOverlay")
+        self.sextou_label.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.sextou_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.sextou_label.hide()
+
         self._logo_base_size = (240, 136)
         self._logo_corner = "top-right"
         self._logo_scale = 1.0
@@ -186,6 +193,8 @@ class VideoStage(QFrame):
         self._clock_font_px = 64
         self._clock_color = "#ffffff"
         self._clock_visible = True
+        self._sextou_active = False
+        self._sextou_flash_index = 0
 
         self.opacity_effect = QGraphicsOpacityEffect(self.logo_label)
         self.logo_label.setGraphicsEffect(self.opacity_effect)
@@ -197,6 +206,45 @@ class VideoStage(QFrame):
         self.clock_timer = QTimer(self)
         self.clock_timer.setInterval(1000)
         self.clock_timer.timeout.connect(self._update_clock)
+
+        self.sextou_timer = QTimer(self)
+        self.sextou_timer.setInterval(280)
+        self.sextou_timer.timeout.connect(self._animate_sextou)
+
+        self._sextou_styles = [
+            """
+            color: #fff7ed;
+            background: rgba(239, 68, 68, 228);
+            border: 3px solid #facc15;
+            border-radius: 18px;
+            padding: 8px 18px;
+            font-family: 'Bahnschrift';
+            font-size: 64px;
+            font-weight: 900;
+            """,
+            """
+            color: #ffffff;
+            background: rgba(249, 115, 22, 228);
+            border: 3px solid #22d3ee;
+            border-radius: 18px;
+            padding: 8px 18px;
+            font-family: 'Bahnschrift';
+            font-size: 64px;
+            font-weight: 900;
+            """,
+            """
+            color: #fefce8;
+            background: rgba(217, 70, 239, 228);
+            border: 3px solid #f59e0b;
+            border-radius: 18px;
+            padding: 8px 18px;
+            font-family: 'Bahnschrift';
+            font-size: 64px;
+            font-weight: 900;
+            """,
+        ]
+
+        self._refresh_sextou_style()
         self._refresh_clock_style()
         self._update_clock()
         self.clock_timer.start()
@@ -208,8 +256,10 @@ class VideoStage(QFrame):
         self.video_item.setSize(QSizeF(self.width(), self.height()))
         self.logo_label.raise_()
         self.clock_label.raise_()
+        self.sextou_label.raise_()
         self._position_overlay(force=True)
         self._position_clock(force=True)
+        self._position_sextou(force=True)
 
     def set_logo_corner(self, corner: str) -> None:
         valid = {"top-left", "top-center", "top-right", "bottom-left", "bottom-right"}
@@ -283,6 +333,19 @@ class VideoStage(QFrame):
         self._refresh_logo_pixmap()
         self.set_logo_visible(self._logo_visible)
 
+    def set_sextou_active(self, active: bool) -> None:
+        self._sextou_active = active
+        if not active:
+            self.sextou_label.hide()
+            self.sextou_timer.stop()
+            return
+
+        self._refresh_sextou_style()
+        self.sextou_label.show()
+        self.sextou_label.raise_()
+        self._position_sextou(force=True)
+        self.sextou_timer.start()
+
     def _refresh_logo_pixmap(self) -> None:
         if self._logo_source_pixmap is None:
             return
@@ -309,6 +372,11 @@ class VideoStage(QFrame):
             """
         )
         self.clock_label.adjustSize()
+
+    def _refresh_sextou_style(self) -> None:
+        style = self._sextou_styles[self._sextou_flash_index % len(self._sextou_styles)]
+        self.sextou_label.setStyleSheet(style)
+        self.sextou_label.adjustSize()
 
     def _update_clock(self) -> None:
         if not self._clock_visible:
@@ -363,12 +431,33 @@ class VideoStage(QFrame):
             logo_y = max(margin, self.height() - self.logo_label.height() - margin)
         self.logo_label.move(logo_x, logo_y)
 
+    def _position_sextou(self, force: bool = False) -> None:
+        if self.sextou_label.isHidden() and not force:
+            return
+
+        center_x = max(12, (self.width() - self.sextou_label.width()) // 2)
+        center_y = max(12, int(self.height() * 0.18))
+        self.sextou_label.move(center_x, center_y)
+
     def _animate_logo(self) -> None:
         self.opacity_effect.setOpacity(1.0)
         self.logo_label.raise_()
         if self._clock_visible:
             self.clock_label.raise_()
+        if self._sextou_active:
+            self.sextou_label.raise_()
         self._position_overlay()
+
+    def _animate_sextou(self) -> None:
+        if not self._sextou_active:
+            self.sextou_timer.stop()
+            return
+
+        self._sextou_flash_index = (self._sextou_flash_index + 1) % len(self._sextou_styles)
+        self._refresh_sextou_style()
+        self.sextou_label.show()
+        self.sextou_label.raise_()
+        self._position_sextou(force=True)
 
 
 class PlayerWindow(QMainWindow):
@@ -386,16 +475,16 @@ class PlayerWindow(QMainWindow):
         self.stage = VideoStage()
         self.player.setVideoOutput(self.stage.video_item)
 
-        self.open_btn = QPushButton("Abrir video")
+        self.open_btn = QPushButton("Abrir vídeo")
         self.open_btn.setText("")
         self.open_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
-        self.open_btn.setToolTip("Abrir video (Ctrl+O)")
+        self.open_btn.setToolTip("Abrir vídeo (Ctrl+O)")
         self.open_btn.setFixedSize(38, 30)
 
-        self.video_only_btn = QPushButton("Somente video")
+        self.video_only_btn = QPushButton("Somente vídeo")
         self.video_only_btn.setText("")
         self.video_only_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarMaxButton))
-        self.video_only_btn.setToolTip("Somente video (F11)")
+        self.video_only_btn.setToolTip("Somente vídeo (F11)")
         self.video_only_btn.setFixedSize(38, 30)
 
         self.play_btn = QPushButton()
@@ -504,7 +593,7 @@ class PlayerWindow(QMainWindow):
         self.theme_combo.setCurrentText("Tema: Claro")
         self.theme_combo.setFixedWidth(112)
 
-        self.status_label = QLabel("Selecione um video para comecar")
+        self.status_label = QLabel("Selecione um vídeo para começar")
         self.status_label.setObjectName("statusLabel")
         self.volume_label = QLabel("Volume")
         self.speed_label = QLabel("Velocidade")
@@ -521,7 +610,10 @@ class PlayerWindow(QMainWindow):
         self._status_restore_timer = QTimer(self)
         self._status_restore_timer.setSingleShot(True)
         self._status_restore_timer.timeout.connect(self._restore_play_status)
-        self._last_play_status = "Selecione um video para comecar"
+        self._last_play_status = "Selecione um vídeo para começar"
+        self._sextou_timer = QTimer(self)
+        self._sextou_timer.setInterval(10000)
+        self._sextou_timer.timeout.connect(self._update_sextou_overlay)
 
         self._build_ui()
         self._apply_styles()
@@ -530,6 +622,8 @@ class PlayerWindow(QMainWindow):
         self._load_logo()
         self._load_recent_media()
         self._load_preferences()
+        self._update_sextou_overlay()
+        self._sextou_timer.start()
 
     def _build_ui(self) -> None:
         root = QWidget()
@@ -734,9 +828,9 @@ class PlayerWindow(QMainWindow):
         self._set_clock_size("Hora 64px")
         self._set_clock_color("Cor Branca")
         if logo_path is None:
-            self._set_play_status("Logo nao encontrado em imagens/. O video continua funcionando sem overlay.")
+            self._set_play_status("Logo não encontrado em imagens/. O vídeo continua funcionando sem overlay.")
         else:
-            self._set_play_status(f"Logo no video: {logo_path.name} | Use os seletores para canto, tamanho e cor")
+            self._set_play_status(f"Logo no vídeo: {logo_path.name} | Use os seletores para canto, tamanho e cor")
 
     def _load_recent_media(self) -> None:
         self._recent_paths = []
@@ -904,16 +998,16 @@ class PlayerWindow(QMainWindow):
 
         file_path, _ = QFileDialog.getOpenFileName(
             self,
-            "Escolha um video",
+            "Escolha um vídeo",
             initial_dir,
-            "Videos (*.mp4 *.mkv *.avi *.mov *.webm *.wmv)",
+            "Vídeos (*.mp4 *.mkv *.avi *.mov *.webm *.wmv)",
         )
         if file_path:
             self.load_video(Path(file_path))
 
     def load_video(self, path: Path) -> None:
         if not path.exists():
-            QMessageBox.warning(self, APP_TITLE, "Arquivo nao encontrado.")
+            QMessageBox.warning(self, APP_TITLE, "Arquivo não encontrado.")
             return
 
         media = QUrl.fromLocalFile(str(path.resolve()))
@@ -924,7 +1018,7 @@ class PlayerWindow(QMainWindow):
 
     def toggle_playback(self) -> None:
         if self.player.source().isEmpty():
-            QMessageBox.information(self, APP_TITLE, "Abra um video para iniciar a reproducao.")
+            QMessageBox.information(self, APP_TITLE, "Abra um vídeo para iniciar a reprodução.")
             return
 
         if self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
@@ -960,7 +1054,7 @@ class PlayerWindow(QMainWindow):
                 self.player.play()
                 self._set_play_status("Loop ativo: reiniciando")
             else:
-                self._set_play_status("Fim da reproducao")
+                self._set_play_status("Fim da reprodução")
 
     def _on_volume_changed(self, value: int) -> None:
         self.audio.setVolume(value / 100)
@@ -1122,8 +1216,15 @@ class PlayerWindow(QMainWindow):
     def _show_preferences_saved(self) -> None:
         if self._loading_preferences or not self._preferences_ready:
             return
-        self.status_label.setText(f"{self._last_play_status} | Preferencias salvas")
+        self.status_label.setText(f"{self._last_play_status} | Preferências salvas")
         self._status_restore_timer.start(1500)
+
+    def _update_sextou_overlay(self) -> None:
+        now = datetime.now()
+        is_friday = now.weekday() == 4
+        in_window = now.hour == 16 and now.minute >= 45
+        should_show = is_friday and in_window
+        self.stage.set_sextou_active(should_show)
 
     def toggle_video_only_mode(self) -> None:
         if self._video_only_mode:
