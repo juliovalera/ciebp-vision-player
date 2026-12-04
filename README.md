@@ -1,36 +1,36 @@
 # CIEBP Vision Player
 
 <p align="center">
-  Player desktop em Python para apresentacoes institucionais, com identidade visual CIEBP,
-  overlays configuraveis e distribuicao simples para Windows.
+  Player desktop em Python para apresentações institucionais, com identidade visual CIEBP,
+  overlays configuráveis e distribuição simples para Windows.
 </p>
 
 <p align="center">
   <a href="https://github.com/juliovalera/ciebp-vision-player/releases/tag/v1.0.0">Release v1.0.0</a>
-  | <a href="./LICENSE">Licenca MIT</a>
-  | <a href="./LICENCA.md">Guia da licenca (PT-BR)</a>
+  | <a href="./LICENSE">Licença MIT</a>
+  | <a href="./LICENCA.md">Guia da licença (PT-BR)</a>
 </p>
 
-## Sumario
+## Sumário
 
-- [Visao Geral](#visao-geral)
+- [Visão Geral](#visão-geral)
 - [Recursos](#recursos)
-- [Instalacao Rapida](#instalacao-rapida)
+- [Instalação Rápida](#instalação-rápida)
 - [Como Usar](#como-usar)
 - [Atalhos](#atalhos)
-- [Distribuicao para Outros PCs](#distribuicao-para-outros-pcs)
-- [Persistencia de Preferencias](#persistencia-de-preferencias)
+- [Distribuição para Outros PCs](#distribuição-para-outros-pcs)
+- [Persistência de Preferências](#persistência-de-preferências)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [FAQ](#faq)
-- [Licenca](#licenca)
+- [Licença](#licença)
 
-## Visao Geral
+## Visão Geral
 
-O `CIEBP Vision Player` foi desenvolvido para eventos, aulas e apresentacoes que precisam de:
+O `CIEBP Vision Player` foi desenvolvido para eventos, aulas e apresentações que precisam de:
 
-- reproducao de video confiavel
-- personalizacao visual durante a exibicao
-- experiencia simples para quem opera
+- reprodução de vídeo confiável
+- personalização visual durante a exibição
+- experiência simples para quem opera
 
 Tecnologias principais:
 
@@ -40,33 +40,33 @@ Tecnologias principais:
 
 ## Recursos
 
-### Reproducao
+### Reprodução
 
 - seek por clique e arraste na timeline
 - controle de velocidade
-- loop de reproducao (`Loop On/Off`)
-- modo somente video (`F11`)
+- loop de reprodução (`Loop On/Off`)
+- modo somente vídeo (`F11`)
 
 ### Identidade Visual
 
-- logo do CIEBP sobre o video
-- posicao do logo: cantos, centro superior ou oculto
-- tamanho do logo configuravel
+- logo do CIEBP sobre o vídeo
+- posição do logo: cantos, centro superior ou oculto
+- tamanho do logo configurável
 
-### Relogio em Tempo Real
+### Relógio em Tempo Real
 
-- relogio digital sobre o video (`HH:mm:ss`)
-- controle de posicao, tamanho, cor e ocultacao
+- relógio digital sobre o vídeo (`HH:mm:ss`)
+- controle de posição, tamanho, cor e ocultação
 
 ### Usabilidade
 
-- historico de midias recentes
+- histórico de mídias recentes
 - drag-and-drop de arquivos
 - tema claro/escuro
 - volume em popup vertical (abre para cima)
-- botoes compactos com icones e hints
+- botões compactos com ícones e hints
 
-## Instalacao Rapida
+## Instalação Rápida
 
 ### Desenvolvimento
 
@@ -77,41 +77,41 @@ pip install -r requirements.txt
 python main.py
 ```
 
-### Executavel (build)
+### Executável (build)
 
-Opcao recomendada:
+Opção recomendada:
 
 ```bash
 build_exe.bat
 ```
 
-Opcao manual:
+Opção manual:
 
 ```bash
 pip install pyinstaller
 pyinstaller --noconfirm --windowed --name "CIEBPVisionPlayer" --add-data "imagens;imagens" main.py
 ```
 
-Executavel gerado em:
+Executável gerado em:
 
 - `dist/CIEBPVisionPlayer/CIEBPVisionPlayer.exe`
 
 ## Como Usar
 
-1. Abra um video (`Ctrl+O` ou botao de pasta).
-2. Ajuste tema, logo e relogio nos seletores da barra inferior.
-3. Use a timeline para navegar no ponto exato do video.
-4. Ative `Loop` se quiser repeticao continua.
-5. Pressione `F11` para modo somente video.
+1. Abra um vídeo (`Ctrl+O` ou botão de pasta).
+2. Ajuste tema, logo e relógio nos seletores da barra inferior.
+3. Use a timeline para navegar no ponto exato do vídeo.
+4. Ative `Loop` se quiser repetição contínua.
+5. Pressione `F11` para modo somente vídeo.
 
 ## Atalhos
 
-| Acao | Atalho |
+| Ação | Atalho |
 |---|---|
-| Abrir video | `Ctrl+O` |
-| Play/Pause | `Espaco` |
-| Somente video | `F11` |
-| Sair do somente video | `Esc` |
+| Abrir vídeo | `Ctrl+O` |
+| Play/Pause | `Espaço` |
+| Somente vídeo | `F11` |
+| Sair do somente vídeo | `Esc` |
 | Logo sup. esq | `Ctrl+1` |
 | Logo sup. dir | `Ctrl+2` |
 | Logo inf. esq | `Ctrl+3` |
@@ -119,26 +119,26 @@ Executavel gerado em:
 | Logo centro sup | `Ctrl+5` |
 | Ocultar logo | `Ctrl+0` |
 
-## Distribuicao para Outros PCs
+## Distribuição para Outros PCs
 
-Para evitar erro de inicializacao:
+Para evitar erro de inicialização:
 
 1. Compartilhe a pasta inteira `dist/CIEBPVisionPlayer/`.
-2. Nao envie somente o arquivo `.exe`.
-3. Se necessario, instale no PC destino:
+2. Não envie somente o arquivo `.exe`.
+3. Se necessário, instale no PC destino:
    - `Microsoft Visual C++ Redistributable 2015-2022 (x64)`
 
-O app possui diagnostico inicial para orientar quando houver falha de runtime Qt/VC++.
+O app possui diagnóstico inicial para orientar quando houver falha de runtime Qt/VC++.
 
-## Persistencia de Preferencias
+## Persistência de Preferências
 
 O player salva automaticamente:
 
 - tema
 - volume
 - loop
-- configuracoes de logo
-- configuracoes do relogio
+- configurações de logo
+- configurações do relógio
 
 Arquivos locais:
 
@@ -166,17 +166,17 @@ player/
 - confira se a pasta `_internal` foi enviada junto do `.exe`
 - instale o Visual C++ Redistributable x64
 
-### O video nao abre
+### O vídeo não abre
 
 - prefira `.mp4` H.264 para testes
-- valide caminho/permissao do arquivo
+- valide caminho/permissão do arquivo
 
-### As preferencias nao persistem
+### As preferências não persistem
 
-- verifique permissao de escrita da pasta do app
-- confira se `player_preferences.json` esta sendo criado
+- verifique permissão de escrita da pasta do app
+- confira se `player_preferences.json` está sendo criado
 
-## Licenca
+## Licença
 
 - Texto legal oficial: `LICENSE`
-- Versao explicada em portugues: `LICENCA.md`
+- Versão explicada em português: `LICENCA.md`
