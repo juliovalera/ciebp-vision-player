@@ -1,41 +1,41 @@
-# Guia da Licenca (PT-BR)
+# Guia da Licença (PT-BR)
 
-Este documento explica, de forma didatica, a licenca do projeto.
+Este documento explica, de forma didática, a licença do projeto.
 
 Texto legal oficial:
 
 - Consulte `LICENSE` (MIT License)
 
-## Resumo Rapido
+## Resumo Rápido
 
-Voce pode:
+Você pode:
 
 - usar o software livremente
 - copiar e distribuir
-- modificar o codigo
-- usar em projetos pessoais, academicos e comerciais
-- vender solucoes baseadas no software
+- modificar o código
+- usar em projetos pessoais, acadêmicos e comerciais
+- vender soluções baseadas no software
 
-Voce deve:
+Você deve:
 
 - manter o aviso de copyright
-- manter o texto da licenca em copias relevantes do software
+- manter o texto da licença em cópias relevantes do software
 
-Limitacoes importantes:
+Limitações importantes:
 
-- o software e fornecido "como esta"
-- nao ha garantia de funcionamento para um caso especifico
-- autores e mantenedores nao se responsabilizam por danos decorrentes do uso
+- o software é fornecido "como está"
+- não há garantia de funcionamento para um caso específico
+- autores e mantenedores não se responsabilizam por danos decorrentes do uso
 
-## Quando esta licenca e uma boa escolha?
+## Quando esta licença é uma boa escolha?
 
-A MIT e recomendada quando voce quer:
+A MIT é recomendada quando você quer:
 
-- alta liberdade para uso e redistribuicao
-- baixa friccao para colaboracoes
-- simplicidade juridica
+- alta liberdade para uso e redistribuição
+- baixa fricção para colaborações
+- simplicidade jurídica
 
-## Observacao
+## Observação
 
-Este arquivo e apenas uma explicacao didatica. Em caso de duvida juridica,
-considere sempre o arquivo `LICENSE` como referencia oficial.
+Este arquivo é apenas uma explicação didática. Em caso de dúvida jurídica,
+considere sempre o arquivo `LICENSE` como referência oficial.
